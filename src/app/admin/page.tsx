@@ -237,7 +237,7 @@ export default function AdminPage() {
             <button
               onClick={() => {
                 navigator.clipboard.writeText(JSON.stringify(outfits, null, 2));
-                alert("Catalog JSON copied! Aap jab chahein mujhe bhej kar permanent karwa sakti hain.");
+                alert("Catalog JSON copied!");
               }}
               className="inline-flex items-center gap-1.5 text-xs text-[#A87578] hover:text-[#563B43]"
             >
