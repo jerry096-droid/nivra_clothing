@@ -68,9 +68,6 @@ export default function HomePage() {
     `Hello NIVRA Stylist, I would like to inquire about "${selectedPiece.name}" (${selectedPiece.shade}).`
   );
 
-  const whatsappText = encodeURIComponent(
-    `Hello NIVRA Stylist, I would like to inquire about "${selectedPiece.name}" (${selectedPiece.shade}).`
-  );
   return (
     <main className="min-h-screen bg-[#F7F0EC] text-[#563B43]">
       <header className="fixed top-0 inset-x-0 z-40 bg-[#F7F0EC]/85 backdrop-blur-md border-b border-[#D9BDB9]">
@@ -112,7 +109,6 @@ export default function HomePage() {
           </span>
         </nav>
       </header>
-
       <section id="atelier" className="pt-20 min-h-screen grid lg:grid-cols-12 items-center max-w-7xl mx-auto px-6">
         <article className="lg:col-span-5 space-y-6 py-12 z-10">
           <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D9BDB9]/35 border border-[#D9BDB9] text-xs uppercase tracking-[0.2em] text-[#563B43]">
@@ -152,6 +148,7 @@ export default function HomePage() {
           </figcaption>
         </figure>
       </section>
+
       <section id="collection" className="py-24 bg-[#D9BDB9]/30 border-t border-[#D9BDB9]">
         <article className="max-w-7xl mx-auto px-6">
           <header className="text-center max-w-xl mx-auto mb-16 space-y-3">
@@ -167,9 +164,17 @@ export default function HomePage() {
               >
                 <article>
                   <p className="h-64 mb-6 bg-gradient-to-b from-[#D9BDB9]/45 to-[#A87578]/20 flex items-center justify-center relative overflow-hidden">
-                    <span className="font-serif italic text-2xl text-[#563B43]/85 group-hover:scale-105 transition duration-500">
-                      {item.shade}
-                    </span>
+                    {item.image ? (
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                      />
+                    ) : (
+                      <span className="font-serif italic text-2xl text-[#563B43]/85 group-hover:scale-105 transition duration-500">
+                        {item.shade}
+                      </span>
+                    )}
                     <span className="absolute top-3 right-3 text-[10px] uppercase tracking-[0.2em] bg-[#563B43] text-[#F7F0EC] px-2.5 py-1">
                       Made to Order
                     </span>
@@ -202,7 +207,7 @@ export default function HomePage() {
       </section>
 
       <a
-        href={`https://wa.me{whatsappText}`}
+        href={`https://wa.me{whatsappNumber}?text=${whatsappText}`}
         target="_blank"
         rel="noreferrer"
         className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 bg-[#563B43] text-[#F7F0EC] px-5 py-3.5 rounded-full shadow-lg hover:bg-[#A87578] transition text-xs uppercase tracking-[0.18em]"
