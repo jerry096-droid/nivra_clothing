@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { Sparkles, Ruler, MessageCircle, ShoppingBag, X, Eye } from "lucide-react";
 
@@ -8,7 +8,7 @@ const AtelierScene = dynamic(() => import("@/components/AtelierScene"), {
   ssr: false,
 });
 
-const COLLECTIONS = [
+const DEFAULT_COLLECTIONS = [
   {
     id: 1,
     name: "Zoya Silk Peshwas",
@@ -16,6 +16,7 @@ const COLLECTIONS = [
     pricePKR: "PKR 85,000",
     priceUSD: "$310",
     shade: "Dusty Rose",
+    image: "",
   },
   {
     id: 2,
@@ -24,6 +25,7 @@ const COLLECTIONS = [
     pricePKR: "PKR 72,000",
     priceUSD: "$265",
     shade: "Soft Ivory",
+    image: "",
   },
   {
     id: 3,
@@ -32,6 +34,7 @@ const COLLECTIONS = [
     pricePKR: "PKR 115,000",
     priceUSD: "$420",
     shade: "Deep Plum",
+    image: "",
   },
 ];
 
@@ -39,13 +42,31 @@ export default function HomePage() {
   const [macroMode, setMacroMode] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [currency, setCurrency] = useState<"PKR" | "USD">("PKR");
-  const [selectedPiece, setSelectedPiece] = useState(COLLECTIONS[0]);
+  const [collections, setCollections] = useState(DEFAULT_COLLECTIONS);
+  const [whatsappNumber, setWhatsappNumber] = useState("923000000000");
+  const [selectedPiece, setSelectedPiece] = useState(DEFAULT_COLLECTIONS[0]);
   const [measurements, setMeasurements] = useState({
     chest: "",
     waist: "",
     hip: "",
     length: "",
   });
+
+  useEffect(() => {
+    const saved = localStorage.getItem("nivra_admin_data");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.whatsapp) setWhatsappNumber(parsed.whatsapp);
+      if (parsed.outfits && parsed.outfits.length > 0) {
+        setCollections(parsed.outfits);
+        setSelectedPiece(parsed.outfits[0]);
+      }
+    }
+  }, []);
+
+  const whatsappText = encodeURIComponent(
+    `Hello NIVRA Stylist, I would like to inquire about "${selectedPiece.name}" (${selectedPiece.shade}).`
+  );
 
   const whatsappText = encodeURIComponent(
     `Hello NIVRA Stylist, I would like to inquire about "${selectedPiece.name}" (${selectedPiece.shade}).`
@@ -139,7 +160,7 @@ export default function HomePage() {
           </header>
 
           <ul className="grid md:grid-cols-3 gap-8">
-            {COLLECTIONS.map((item) => (
+            {collections.map((item) => (
               <li
                 key={item.id}
                 className="bg-[#F7F0EC] border border-[#D9BDB9] p-7 flex flex-col justify-between hover:border-[#A87578] transition group shadow-xs"
