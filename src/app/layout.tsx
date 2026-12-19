@@ -16,7 +16,7 @@ const sans = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: "NIVRA | Digital Atelier & Luxury Formals",
-  description: "Bespoke couture and luxury formal wear crafted in dusty rose and soft ivory.",
+  description: "Bespoke couture crafted in Soft Ivory, Dusty Rose, Muted Mauve, and Deep Plum.",
 };
 
 export default function RootLayout({
@@ -26,7 +26,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
-      <body className="bg-[#FAF7F2] text-[#2B2625] font-sans antialiased selection:bg-[#C8968E] selection:text-white">
+      <body className="bg-[#F7F0EC] text-[#563B43] font-sans antialiased selection:bg-[#A87578] selection:text-[#F7F0EC]">
         {children}
       </body>
     </html>
