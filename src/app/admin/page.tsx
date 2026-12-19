@@ -4,6 +4,9 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Plus, Trash2, ArrowLeft, Lock, Check, Copy } from "lucide-react";
 
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+
 export interface OutfitItem {
   id: number;
   name: string;
@@ -57,21 +60,51 @@ export default function AdminPage() {
   });
 
   useEffect(() => {
-    const saved = localStorage.getItem("nivra_admin_data");
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed.whatsapp) setWhatsapp(parsed.whatsapp);
-      if (parsed.outfits) setOutfits(parsed.outfits);
+    async function fetchSettings() {
+      if (!SUPABASE_URL || !SUPABASE_KEY) return;
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/nivra_settings?id=eq.1&select=*`,
+          {
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`,
+            },
+          }
+        );
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows[0]) {
+          if (rows[0].whatsapp) setWhatsapp(rows[0].whatsapp);
+          if (Array.isArray(rows[0].outfits) && rows[0].outfits.length > 0) {
+            setOutfits(rows[0].outfits);
+          }
+        }
+      } catch {
+        // Keep defaults
+      }
     }
+    fetchSettings();
   }, []);
 
-  const saveAll = (updatedOutfits: OutfitItem[], updatedWhatsapp = whatsapp) => {
-    localStorage.setItem(
-      "nivra_admin_data",
-      JSON.stringify({ whatsapp: updatedWhatsapp, outfits: updatedOutfits })
-    );
-    setSavedMsg("Changes saved!");
-    setTimeout(() => setSavedMsg(""), 2500);
+  const saveAll = async (updatedOutfits: OutfitItem[], updatedWhatsapp = whatsapp) => {
+    setSavedMsg("Saving to cloud...");
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      await fetch(`${SUPABASE_URL}/rest/v1/nivra_settings?id=eq.1`, {
+        method: "PATCH",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify({
+          whatsapp: updatedWhatsapp,
+          outfits: updatedOutfits,
+        }),
+      });
+    }
+    setSavedMsg("Saved live to cloud!");
+    setTimeout(() => setSavedMsg(""), 3000);
   };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {

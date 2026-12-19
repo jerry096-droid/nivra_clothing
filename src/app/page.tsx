@@ -8,6 +8,9 @@ const AtelierScene = dynamic(() => import("@/components/AtelierScene"), {
   ssr: false,
 });
 
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+
 const DEFAULT_COLLECTIONS = [
   {
     id: 1,
@@ -53,15 +56,31 @@ export default function HomePage() {
   });
 
   useEffect(() => {
-    const saved = localStorage.getItem("nivra_admin_data");
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed.whatsapp) setWhatsappNumber(parsed.whatsapp);
-      if (parsed.outfits && parsed.outfits.length > 0) {
-        setCollections(parsed.outfits);
-        setSelectedPiece(parsed.outfits[0]);
+    async function loadLiveStore() {
+      if (!SUPABASE_URL || !SUPABASE_KEY) return;
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/nivra_settings?id=eq.1&select=*`,
+          {
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`,
+            },
+          }
+        );
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows[0]) {
+          if (rows[0].whatsapp) setWhatsappNumber(rows[0].whatsapp);
+          if (Array.isArray(rows[0].outfits) && rows[0].outfits.length > 0) {
+            setCollections(rows[0].outfits);
+            setSelectedPiece(rows[0].outfits[0]);
+          }
+        }
+      } catch {
+        // Fallback to default collections
       }
     }
+    loadLiveStore();
   }, []);
 
   const whatsappText = encodeURIComponent(
