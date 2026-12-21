@@ -8,6 +8,7 @@ const SUPABASE_URL = "https://iguhcbgredngdwrahmpb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_rnMCfiewo9SlkP0YgCMW4A_azdCChZv";
 
 
+
 export interface OutfitItem {
   id: number;
   name: string;
@@ -87,26 +88,32 @@ export default function AdminPage() {
     fetchSettings();
   }, []);
 
-  const saveAll = async (updatedOutfits: OutfitItem[], updatedWhatsapp = whatsapp) => {
+    const saveAll = async (updatedOutfits: OutfitItem[], updatedWhatsapp = whatsapp) => {
     setSavedMsg("Saving to cloud...");
-    if (SUPABASE_URL && SUPABASE_KEY) {
-      await fetch(`${SUPABASE_URL}/rest/v1/nivra_settings?id=eq.1`, {
-        method: "PATCH",
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal",
-        },
-        body: JSON.stringify({
-          whatsapp: updatedWhatsapp,
-          outfits: updatedOutfits,
-        }),
-      });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/nivra_settings`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal",
+      },
+      body: JSON.stringify({
+        id: 1,
+        whatsapp: updatedWhatsapp,
+        outfits: updatedOutfits,
+      }),
+    });
+    if (!res.ok) {
+      const err = await res.text();
+      alert("Supabase Error: " + err);
+      setSavedMsg("Save failed!");
+      return;
     }
     setSavedMsg("Saved live to cloud!");
     setTimeout(() => setSavedMsg(""), 3000);
   };
+
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

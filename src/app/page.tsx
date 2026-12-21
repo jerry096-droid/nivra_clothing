@@ -12,6 +12,8 @@ const SUPABASE_URL = "https://iguhcbgredngdwrahmpb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_rnMCfiewo9SlkP0YgCMW4A_azdCChZv";
 
 
+
+
 const DEFAULT_COLLECTIONS = [
   {
     id: 1,
