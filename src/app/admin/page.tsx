@@ -4,8 +4,9 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Plus, Trash2, ArrowLeft, Lock, Check, Copy } from "lucide-react";
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+const SUPABASE_URL = "https://iguhcbgredngdwrahmpb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_rnMCfiewo9SlkP0YgCMW4A_azdCChZv";
+
 
 export interface OutfitItem {
   id: number;
