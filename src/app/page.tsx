@@ -8,8 +8,9 @@ const AtelierScene = dynamic(() => import("@/components/AtelierScene"), {
   ssr: false,
 });
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+const SUPABASE_URL = "https://iguhcbgredngdwrahmpb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_rnMCfiewo9SlkP0YgCMW4A_azdCChZv
+";
 
 const DEFAULT_COLLECTIONS = [
   {
