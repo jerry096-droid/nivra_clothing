@@ -7,7 +7,7 @@ import { Sparkles, Ruler, MessageCircle, ShoppingBag, X, Eye } from "lucide-reac
 const AtelierScene = dynamic(() => import("@/components/AtelierScene"), {
   ssr: false,
 });
-const Outfit3DViewer = dynamic(() => import("@/components/Outfit3DViewer"), {
+const Outfit3DViewer = dynamic(() => import("@/components/outfit3DViewer"), {
   ssr: false,
 });
 
