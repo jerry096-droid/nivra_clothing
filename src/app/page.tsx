@@ -7,6 +7,9 @@ import { Sparkles, Ruler, MessageCircle, ShoppingBag, X, Eye } from "lucide-reac
 const AtelierScene = dynamic(() => import("@/components/AtelierScene"), {
   ssr: false,
 });
+const Outfit3DViewer = dynamic(() => import("@/components/Outfit3DViewer"), {
+  ssr: false,
+});
 
 const SUPABASE_URL = "https://iguhcbgredngdwrahmpb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_rnMCfiewo9SlkP0YgCMW4A_azdCChZv";
@@ -193,23 +196,19 @@ export default function HomePage() {
                 className="bg-[#F7F0EC] border border-[#D9BDB9] p-7 flex flex-col justify-between hover:border-[#A87578] transition group shadow-xs"
               >
                 <article>
-                  <p className="h-64 mb-6 bg-gradient-to-b from-[#D9BDB9]/45 to-[#A87578]/20 flex items-center justify-center relative overflow-hidden">
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                      />
-                    ) : (
-                      <span className="font-serif italic text-2xl text-[#563B43]/85 group-hover:scale-105 transition duration-500">
-                        {item.shade}
-                      </span>
-                    )}
-                    <span className="absolute top-3 right-3 text-[10px] uppercase tracking-[0.2em] bg-[#563B43] text-[#F7F0EC] px-2.5 py-1">
-                      Made to Order
-                    </span>
-                  </p>
-
+                  <div className="mb-6 relative border border-[#D9BDB9]">
+  <Outfit3DViewer
+    image={item.image}
+    backImage={(item as { backImage?: string }).backImage}
+    shade={item.shade}
+  />
+  <span className="absolute top-3 left-3 text-[9px] uppercase tracking-[0.18em] bg-[#F7F0EC]/90 text-[#563B43] px-2 py-0.5 border border-[#D9BDB9]">
+    360° 3D View
+  </span>
+  <span className="absolute top-3 right-3 text-[10px] uppercase tracking-[0.2em] bg-[#563B43] text-[#F7F0EC] px-2.5 py-1">
+    Made to Order
+  </span>
+</div>
                   <h3 className="font-serif text-2xl text-[#563B43]">{item.name}</h3>
                   <p className="text-xs text-[#563B43]/75 mt-1">{item.fabric}</p>
                 </article>

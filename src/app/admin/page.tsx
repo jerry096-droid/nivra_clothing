@@ -263,6 +263,24 @@ export default function AdminPage() {
               onChange={handleImageUpload}
               className="bg-[#F7F0EC] border border-[#D9BDB9] px-3 py-2 text-xs"
             />
+            <label className="bg-[#F7F0EC] border border-[#D9BDB9] px-3 py-2 text-xs flex flex-col gap-1">
+  <span className="text-[10px] uppercase tracking-wider text-[#A87578]">Front Look Photo</span>
+  <input type="file" accept="image/*" onChange={handleImageUpload} />
+</label>
+<label className="bg-[#F7F0EC] border border-[#D9BDB9] px-3 py-2 text-xs flex flex-col gap-1">
+  <span className="text-[10px] uppercase tracking-wider text-[#A87578]">Back Look Photo (Optional)</span>
+  <input
+    type="file"
+    accept="image/*"
+    onChange={(e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onloadend = () => setForm({ ...form, backImage: reader.result as string });
+      reader.readAsDataURL(file);
+    }}
+  />
+</label>
           </div>
           <button
             type="submit"
