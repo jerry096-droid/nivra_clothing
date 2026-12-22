@@ -94,7 +94,7 @@ export default function HomePage() {
     <main className="min-h-screen bg-[#F7F0EC] text-[#563B43]">
       <header className="fixed top-0 inset-x-0 z-40 bg-[#F7F0EC]/85 backdrop-blur-md border-b border-[#D9BDB9]">
         <nav className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <a href="#atelier" className="flex items-center gap-3.5 group">
+                    <a href="#atelier" className="flex items-center gap-3.5 group">
             <img
               src="/logo.png"
               alt="NIVRA Crest"
@@ -109,6 +109,7 @@ export default function HomePage() {
               </span>
             </span>
           </a>
+
 
           <span className="hidden md:flex items-center gap-10 text-xs uppercase tracking-[0.2em] text-[#563B43]/80">
             <a href="#atelier" className="hover:text-[#A87578] transition">3D Atelier</a>
