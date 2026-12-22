@@ -59,6 +59,7 @@ export default function AdminPage() {
     priceUSD: "",
     shade: "Dusty Rose",
     image: "",
+    backImage:"",
   });
 
   useEffect(() => {
@@ -140,7 +141,8 @@ export default function AdminPage() {
     const updated = [newItem, ...outfits];
     setOutfits(updated);
     saveAll(updated);
-    setForm({ name: "", fabric: "", pricePKR: "", priceUSD: "", shade: "Dusty Rose", image: "" });
+    setForm({ name: "", fabric: "", pricePKR: "", priceUSD: "", shade: "Dusty Rose", image: "", backImage: "" });
+
   };
   if (!unlocked) {
     return (
