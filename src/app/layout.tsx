@@ -15,6 +15,7 @@ const sans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  icons: { icon: "/logo.png" },
   title: "NIVRA | Digital Atelier & Luxury Formals",
   description: "Bespoke couture crafted in Soft Ivory, Dusty Rose, Muted Mauve, and Deep Plum.",
 };

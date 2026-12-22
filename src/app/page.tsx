@@ -94,12 +94,19 @@ export default function HomePage() {
     <main className="min-h-screen bg-[#F7F0EC] text-[#563B43]">
       <header className="fixed top-0 inset-x-0 z-40 bg-[#F7F0EC]/85 backdrop-blur-md border-b border-[#D9BDB9]">
         <nav className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <a href="#atelier" className="flex flex-col leading-none group">
-            <span className="tracking-[0.32em] text-2xl font-serif font-semibold text-[#563B43]">
-              NIVRA
-            </span>
-            <span className="text-[9px] tracking-[0.42em] uppercase text-[#A87578] mt-1">
-              Couture Atelier
+          <a href="#atelier" className="flex items-center gap-3.5 group">
+            <img
+              src="/logo.png"
+              alt="NIVRA Crest"
+              className="h-12 w-12 rounded-full object-cover border border-[#D9BDB9] group-hover:scale-105 transition"
+            />
+            <span className="flex flex-col leading-none">
+              <span className="tracking-[0.32em] text-2xl font-serif font-semibold text-[#563B43]">
+                NIVRA
+              </span>
+              <span className="text-[9px] tracking-[0.42em] uppercase text-[#A87578] mt-1">
+                Couture Atelier
+              </span>
             </span>
           </a>
 
