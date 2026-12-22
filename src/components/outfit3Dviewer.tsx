@@ -26,7 +26,6 @@ function TexturedGarment({
 
   return (
     <group>
-      {/* Front Couture Panel */}
       <mesh position={[0, 0, 0.04]}>
         <planeGeometry args={[1.95, 2.55, 24, 24]} />
         <meshStandardMaterial
@@ -36,7 +35,6 @@ function TexturedGarment({
         />
       </mesh>
 
-      {/* Back Couture Panel */}
       <mesh position={[0, 0, -0.04]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[1.95, 2.55, 24, 24]} />
         <meshStandardMaterial
@@ -46,7 +44,6 @@ function TexturedGarment({
         />
       </mesh>
 
-      {/* Luxury Deep Plum & Muted Mauve Couture Frame Rim */}
       <mesh>
         <boxGeometry args={[2.02, 2.62, 0.06]} />
         <meshStandardMaterial
@@ -158,7 +155,6 @@ export default function Outfit3DViewer({
         />
       </Canvas>
 
-      {/* Camera Angle Controls (Front / Back / Left / Right / Upper) */}
       <div className="absolute bottom-2 inset-x-2 flex flex-wrap justify-center gap-1 z-10">
         {(["front", "back", "left", "right", "upper"] as const).map((angle) => (
           <button
