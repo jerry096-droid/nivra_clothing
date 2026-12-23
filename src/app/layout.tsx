@@ -27,6 +27,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+      <head><link rel="stylesheet" href="/nivra.css" /></head>
       <body className="bg-[#F7F0EC] text-[#563B43] font-sans antialiased selection:bg-[#A87578] selection:text-[#F7F0EC]">
         {children}
       </body>

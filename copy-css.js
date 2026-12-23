@@ -1,0 +1,1 @@
+const fs = require("fs"), path = require("path"); function find(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const fp = path.join(d, f.name); if (f.isDirectory()) find(fp); else if (f.name.endsWith(".css")) fs.copyFileSync(fp, "out/nivra.css"); } } find("out/_next");
