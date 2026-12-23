@@ -11,6 +11,7 @@ const Outfit3DViewer = dynamic(() => import("@/components/outfit3dviewer"), {
   ssr: false,
 });
 
+
 const SUPABASE_URL = "https://iguhcbgredngdwrahmpb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_rnMCfiewo9SlkP0YgCMW4A_azdCChZv";
 
