@@ -7,10 +7,85 @@ import { Sparkles, Ruler, MessageCircle, ShoppingBag, X, Eye } from "lucide-reac
 const AtelierScene = dynamic(() => import("@/components/AtelierScene"), {
   ssr: false,
 });
-const Outfit3DViewer = dynamic(() => import("@/components/outfit3dviewer"), {
-  ssr: false,
-});
+function Outfit3DViewer({
+  image,
+  backImage,
+  shade,
+}: {
+  image?: string;
+  backImage?: string;
+  shade?: string;
+}) {
+  const [angle, setAngle] = useState<"front" | "back" | "left" | "right" | "upper">("front");
+  const [rotY, setRotY] = useState(0);
+  const [rotX, setRotX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [startX, setStartX] = useState(0);
 
+  const selectAngle = (dir: "front" | "back" | "left" | "right" | "upper") => {
+    setAngle(dir);
+    if (dir === "front") { setRotY(0); setRotX(0); }
+    else if (dir === "back") { setRotY(180); setRotX(0); }
+    else if (dir === "left") { setRotY(-45); setRotX(0); }
+    else if (dir === "right") { setRotY(45); setRotX(0); }
+    else if (dir === "upper") { setRotY(0); setRotX(-28); }
+  };
+
+  const activeImg =
+    (Math.abs(rotY % 360) > 90 && Math.abs(rotY % 360) < 270 && backImage)
+      ? backImage
+      : image;
+
+  return (
+    <div
+      onMouseDown={(e) => { setDragging(true); setStartX(e.clientX); }}
+      onMouseMove={(e) => {
+        if (!dragging) return;
+        setRotY((prev) => prev + (e.clientX - startX) * 0.6);
+        setStartX(e.clientX);
+      }}
+      onMouseUp={() => setDragging(false)}
+      onMouseLeave={() => setDragging(false)}
+      className="relative w-full h-72 bg-gradient-to-b from-[#D9BDB9]/40 to-[#A87578]/20 flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing select-none"
+      style={{ perspective: "900px" }}
+    >
+      <div
+        className="w-44 h-56 border-2 border-[#563B43]/60 shadow-xl transition-transform duration-500 ease-out flex items-center justify-center bg-[#F7F0EC]"
+        style={{
+          transform: `rotateX(${rotX}deg) rotateY(${rotY}deg)`,
+          transformStyle: "preserve-3d",
+        }}
+      >
+        {activeImg ? (
+          <img
+            src={activeImg}
+            alt={shade || "NIVRA Couture"}
+            className="w-full h-full object-cover pointer-events-none"
+          />
+        ) : (
+          <span className="font-serif italic text-xl text-[#563B43]">{shade}</span>
+        )}
+      </div>
+
+      <div className="absolute bottom-2 inset-x-2 flex flex-wrap justify-center gap-1 z-10">
+        {(["front", "back", "left", "right", "upper"] as const).map((dir) => (
+          <button
+            key={dir}
+            type="button"
+            onClick={() => selectAngle(dir)}
+            className={`px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] border transition ${
+              angle === dir
+                ? "bg-[#563B43] text-[#F7F0EC] border-[#563B43]"
+                : "bg-[#F7F0EC]/90 text-[#563B43] border-[#D9BDB9] hover:bg-[#D9BDB9]"
+            }`}
+          >
+            {dir}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 
 const SUPABASE_URL = "https://iguhcbgredngdwrahmpb.supabase.co";
