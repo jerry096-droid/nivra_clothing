@@ -1,25 +1,21 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import { Plus, Trash2, ArrowLeft, Lock, Check, Copy } from "lucide-react";
+import dynamic from "next/dynamic";
+import { Sparkles, Ruler, MessageCircle, ShoppingBag, X, Eye } from "lucide-react";
 
-const SUPABASE_URL = "https://iguhcbgredngdwrahmpb.supabase.co";
+const AtelierScene = dynamic(() => import("@/components/AtelierScene"), {
+  ssr: false,
+});
+
+const Outfit3DViewer = dynamic(() => import("@/components/Outfit3DViewer"), {
+  ssr: false,
+});
+
+const SUPABASE_URL = "https://supabase.co";
 const SUPABASE_KEY = "sb_publishable_rnMCfiewo9SlkP0YgCMW4A_azdCChZv";
 
-
-
-export interface OutfitItem {
-  id: number;
-  name: string;
-  fabric: string;
-  pricePKR: string;
-  priceUSD: string;
-  shade: string;
-  image?: string;
-}
-
-const DEFAULT_OUTFITS: OutfitItem[] = [
+const DEFAULT_COLLECTIONS = [
   {
     id: 1,
     name: "Zoya Silk Peshwas",
@@ -27,6 +23,8 @@ const DEFAULT_OUTFITS: OutfitItem[] = [
     pricePKR: "PKR 85,000",
     priceUSD: "$310",
     shade: "Dusty Rose",
+    image: "",
+    backImage: "",
   },
   {
     id: 2,
@@ -35,6 +33,8 @@ const DEFAULT_OUTFITS: OutfitItem[] = [
     pricePKR: "PKR 72,000",
     priceUSD: "$265",
     shade: "Soft Ivory",
+    image: "",
+    backImage: "",
   },
   {
     id: 3,
@@ -43,28 +43,27 @@ const DEFAULT_OUTFITS: OutfitItem[] = [
     pricePKR: "PKR 115,000",
     priceUSD: "$420",
     shade: "Deep Plum",
+    image: "",
+    backImage: "",
   },
 ];
 
-export default function AdminPage() {
-  const [unlocked, setUnlocked] = useState(false);
-  const [pin, setPin] = useState("");
-  const [whatsapp, setWhatsapp] = useState("923000000000");
-  const [outfits, setOutfits] = useState<OutfitItem[]>(DEFAULT_OUTFITS);
-  const [savedMsg, setSavedMsg] = useState("");
-  const [form, setForm] = useState({
-    name: "",
-    fabric: "",
-    pricePKR: "",
-    priceUSD: "",
-    shade: "Dusty Rose",
-    image: "",
-    backImage:"",
+export default function HomePage() {
+  const [macroMode, setMacroMode] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [currency, setCurrency] = useState<"PKR" | "USD">("PKR");
+  const [collections, setCollections] = useState(DEFAULT_COLLECTIONS);
+  const [whatsappNumber, setWhatsappNumber] = useState("923000000000");
+  const [selectedPiece, setSelectedPiece] = useState(DEFAULT_COLLECTIONS[0]);
+  const [measurements, setMeasurements] = useState({
+    chest: "",
+    waist: "",
+    hip: "",
+    length: "",
   });
 
   useEffect(() => {
-    async function fetchSettings() {
-      if (!SUPABASE_URL || !SUPABASE_KEY) return;
+    async function loadLiveStore() {
       try {
         const res = await fetch(
           `${SUPABASE_URL}/rest/v1/nivra_settings?id=eq.1&select=*`,
@@ -77,267 +76,236 @@ export default function AdminPage() {
         );
         const rows = await res.json();
         if (Array.isArray(rows) && rows[0]) {
-          if (rows[0].whatsapp) setWhatsapp(rows[0].whatsapp);
+          if (rows[0].whatsapp) setWhatsappNumber(rows[0].whatsapp);
           if (Array.isArray(rows[0].outfits) && rows[0].outfits.length > 0) {
-            setOutfits(rows[0].outfits);
+            setCollections(rows[0].outfits);
+            setSelectedPiece(rows[0].outfits[0]);
           }
         }
       } catch {
-        // Keep defaults
+        // Fallback to default collections
       }
     }
-    fetchSettings();
+    loadLiveStore();
   }, []);
 
-    const saveAll = async (updatedOutfits: OutfitItem[], updatedWhatsapp = whatsapp) => {
-    setSavedMsg("Saving to cloud...");
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/nivra_settings`, {
-      method: "POST",
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        "Content-Type": "application/json",
-        Prefer: "resolution=merge-duplicates,return=minimal",
-      },
-      body: JSON.stringify({
-        id: 1,
-        whatsapp: updatedWhatsapp,
-        outfits: updatedOutfits,
-      }),
-    });
-    if (!res.ok) {
-      const err = await res.text();
-      alert("Supabase Error: " + err);
-      setSavedMsg("Save failed!");
-      return;
-    }
-    setSavedMsg("Saved live to cloud!");
-    setTimeout(() => setSavedMsg(""), 3000);
-  };
-
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setForm({ ...form, image: reader.result as string });
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleAddOutfit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.name || !form.pricePKR) return;
-    const newItem: OutfitItem = {
-      id: Date.now(),
-      name: form.name,
-      fabric: form.fabric || "Luxury Formal Couture",
-      pricePKR: form.pricePKR.startsWith("PKR") ? form.pricePKR : `PKR ${form.pricePKR}`,
-      priceUSD: form.priceUSD.startsWith("$") ? form.priceUSD : `$${form.priceUSD || "250"}`,
-      shade: form.shade,
-      image: form.image,
-    };
-    const updated = [newItem, ...outfits];
-    setOutfits(updated);
-    saveAll(updated);
-    setForm({ name: "", fabric: "", pricePKR: "", priceUSD: "", shade: "Dusty Rose", image: "", backImage: "" });
-
-  };
-  if (!unlocked) {
-    return (
-      <main className="min-h-screen bg-[#F7F0EC] text-[#563B43] flex items-center justify-center px-6">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (pin === "nivra2026") setUnlocked(true);
-            else alert("Wrong PIN! Default PIN: nivra2026");
-          }}
-          className="w-full max-w-sm bg-[#D9BDB9]/30 border border-[#D9BDB9] p-8 space-y-5 text-center"
-        >
-          <Lock className="w-7 h-7 mx-auto text-[#A87578]" />
-          <h1 className="font-serif text-3xl">NIVRA Atelier Admin</h1>
-          <p className="text-xs text-[#563B43]/75">Enter Admin PIN (default: nivra2026)</p>
-          <input
-            type="password"
-            value={pin}
-            onChange={(e) => setPin(e.target.value)}
-            placeholder="Enter PIN"
-            className="w-full bg-[#F7F0EC] border border-[#D9BDB9] px-4 py-2.5 text-sm text-center focus:outline-none focus:border-[#A87578]"
-          />
-          <button
-            type="submit"
-            className="w-full py-3 bg-[#563B43] text-[#F7F0EC] text-xs uppercase tracking-[0.2em] hover:bg-[#A87578] transition"
-          >
-            Unlock Dashboard
-          </button>
-        </form>
-      </main>
-    );
-  }
+  const whatsappText = encodeURIComponent(
+    `Hello NIVRA Stylist, I would like to inquire about "${selectedPiece.name}" (${selectedPiece.shade}).`
+  );
 
   return (
-    <main className="min-h-screen bg-[#F7F0EC] text-[#563B43] py-12 px-6">
-      <section className="max-w-4xl mx-auto space-y-10">
-        <header className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#D9BDB9]">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.25em] text-[#A87578]">Brand Control</p>
-            <h1 className="font-serif text-3xl">NIVRA Admin Dashboard</h1>
-          </div>
-          <div className="flex items-center gap-3">
-            {savedMsg && (
-              <span className="inline-flex items-center gap-1 text-xs text-[#A87578] font-medium">
-                <Check className="w-4 h-4" /> {savedMsg}
-              </span>
-            )}
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-[#A87578] text-xs uppercase tracking-[0.15em] hover:bg-[#D9BDB9]/40 transition"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" /> View Storefront
-            </Link>
-          </div>
-        </header>
-
-        <article className="bg-[#D9BDB9]/25 border border-[#D9BDB9] p-6 space-y-4">
-          <h2 className="font-serif text-xl">1. Stylist WhatsApp Number</h2>
-          <div className="flex flex-wrap gap-3">
-            <input
-              type="text"
-              value={whatsapp}
-              onChange={(e) => setWhatsapp(e.target.value)}
-              placeholder="e.g. 923001234567"
-              className="flex-1 min-w-[220px] bg-[#F7F0EC] border border-[#D9BDB9] px-4 py-2.5 text-sm"
+    <main className="min-h-screen bg-[#F7F0EC] text-[#563B43]">
+      <header className="fixed top-0 inset-x-0 z-40 bg-[#F7F0EC]/90 backdrop-blur-md border-b border-[#D9BDB9]">
+        <nav className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+          <a href="#atelier" className="flex items-center gap-3.5 group">
+            <img
+              src="/logo.png"
+              alt="NIVRA Crest"
+              className="h-12 w-12 rounded-full object-cover border border-[#D9BDB9] group-hover:scale-105 transition"
             />
+            <span className="flex flex-col leading-none">
+              <span className="tracking-[0.32em] text-2xl font-serif font-semibold text-[#563B43]">
+                NIVRA
+              </span>
+              <span className="text-[9px] tracking-[0.42em] uppercase text-[#A87578] mt-1">
+                Couture Atelier
+              </span>
+            </span>
+          </a>
+
+          <div className="hidden md:flex items-center gap-10 text-xs uppercase tracking-[0.2em] text-[#563B43]/80">
+            <a href="#atelier" className="hover:text-[#A87578] transition">3D Atelier</a>
+            <a href="#collection" className="hover:text-[#A87578] transition">Couture</a>
             <button
-              onClick={() => saveAll(outfits, whatsapp)}
-              className="px-6 py-2.5 bg-[#563B43] text-[#F7F0EC] text-xs uppercase tracking-[0.18em] hover:bg-[#A87578] transition"
+              onClick={() => setDrawerOpen(true)}
+              className="hover:text-[#A87578] transition uppercase tracking-[0.2em]"
             >
-              Save Number
+              Bespoke Sizing
+            </button>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setCurrency(currency === "PKR" ? "USD" : "PKR")}
+              className="text-xs px-3.5 py-1.5 rounded-full border border-[#A87578] text-[#563B43] hover:bg-[#D9BDB9]/40 transition font-medium"
+            >
+              {currency === "PKR" ? "PKR" : "USD"}
+            </button>
+            <button
+              onClick={() => setDrawerOpen(true)}
+              className="p-2 text-[#563B43] hover:text-[#A87578] transition"
+              aria-label="Bag"
+            >
+              <ShoppingBag className="w-5 h-5" />
+            </button>
+          </div>
+        </nav>
+      </header>
+      <section id="atelier" className="pt-20 min-h-screen grid lg:grid-cols-12 items-center max-w-7xl mx-auto px-6">
+        <article className="lg:col-span-5 space-y-6 py-12 z-10">
+          <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D9BDB9]/35 border border-[#D9BDB9] text-xs uppercase tracking-[0.2em] text-[#563B43]">
+            <Sparkles className="w-3.5 h-3.5 text-[#A87578]" />
+            Autumn / Winter Couture
+          </p>
+
+          <h1 className="font-serif text-5xl md:text-6xl leading-[1.08] tracking-tight text-[#563B43]">
+            Sculpted in <span className="italic text-[#A87578]">Dusty Rose</span> &amp; Deep Plum
+          </h1>
+
+          <p className="text-[#563B43]/80 text-base leading-relaxed max-w-md">
+            Experience NIVRA&apos;s luxury formal craftsmanship in real-time 3D. Drag to rotate the silk drape or inspect intricate weave textures up close.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-4 pt-2">
+            <a
+              href="#collection"
+              className="px-7 py-3.5 bg-[#563B43] text-[#F7F0EC] text-xs uppercase tracking-[0.2em] hover:bg-[#A87578] transition shadow-sm"
+            >
+              Explore Collection
+            </a>
+            <button
+              onClick={() => setMacroMode(!macroMode)}
+              className="px-6 py-3.5 bg-[#D9BDB9]/40 text-[#563B43] border border-[#A87578]/50 text-xs uppercase tracking-[0.2em] hover:bg-[#D9BDB9]/70 transition inline-flex items-center gap-2"
+            >
+              <Eye className="w-4 h-4 text-[#A87578]" />
+              {macroMode ? "Reset View" : "Macro Fabric Zoom"}
             </button>
           </div>
         </article>
 
-        <form onSubmit={handleAddOutfit} className="bg-[#D9BDB9]/25 border border-[#D9BDB9] p-6 space-y-4">
-          <h2 className="font-serif text-xl">2. Add New Couture Outfit</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <input
-              type="text"
-              placeholder="Outfit Name (e.g. Noor Bridal Peshwas)"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="bg-[#F7F0EC] border border-[#D9BDB9] px-4 py-2.5 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Fabric & Work (e.g. Pure Organza & Tilla)"
-              value={form.fabric}
-              onChange={(e) => setForm({ ...form, fabric: e.target.value })}
-              className="bg-[#F7F0EC] border border-[#D9BDB9] px-4 py-2.5 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="PKR Price (e.g. 95,000)"
-              value={form.pricePKR}
-              onChange={(e) => setForm({ ...form, pricePKR: e.target.value })}
-              className="bg-[#F7F0EC] border border-[#D9BDB9] px-4 py-2.5 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="USD Price (e.g. 340)"
-              value={form.priceUSD}
-              onChange={(e) => setForm({ ...form, priceUSD: e.target.value })}
-              className="bg-[#F7F0EC] border border-[#D9BDB9] px-4 py-2.5 text-sm"
-            />
-            <select
-              value={form.shade}
-              onChange={(e) => setForm({ ...form, shade: e.target.value })}
-              className="bg-[#F7F0EC] border border-[#D9BDB9] px-4 py-2.5 text-sm"
-            >
-              <option value="Dusty Rose">Dusty Rose</option>
-              <option value="Soft Ivory">Soft Ivory</option>
-              <option value="Muted Mauve">Muted Mauve</option>
-              <option value="Deep Plum">Deep Plum</option>
-            </select>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageUpload}
-              className="bg-[#F7F0EC] border border-[#D9BDB9] px-3 py-2 text-xs"
-            />
-            <label className="bg-[#F7F0EC] border border-[#D9BDB9] px-3 py-2 text-xs flex flex-col gap-1">
-  <span className="text-[10px] uppercase tracking-wider text-[#A87578]">Front Look Photo</span>
-  <input type="file" accept="image/*" onChange={handleImageUpload} />
-</label>
-<label className="bg-[#F7F0EC] border border-[#D9BDB9] px-3 py-2 text-xs flex flex-col gap-1">
-  <span className="text-[10px] uppercase tracking-wider text-[#A87578]">Back Look Photo (Optional)</span>
-  <input
-    type="file"
-    accept="image/*"
-    onChange={(e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onloadend = () => setForm({ ...form, backImage: reader.result as string });
-      reader.readAsDataURL(file);
-    }}
-  />
-</label>
-          </div>
-          <button
-            type="submit"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[#563B43] text-[#F7F0EC] text-xs uppercase tracking-[0.2em] hover:bg-[#A87578] transition"
-          >
-            <Plus className="w-4 h-4" /> Add Outfit to Store
-          </button>
-        </form>
+        <figure className="lg:col-span-7 h-[460px] md:h-[620px] relative">
+          <AtelierScene macroMode={macroMode} />
+          <figcaption className="absolute bottom-4 right-4 text-[11px] uppercase tracking-[0.18em] text-[#563B43] bg-[#F7F0EC]/90 px-3.5 py-1.5 rounded-full border border-[#D9BDB9]">
+            Drag 360° to Inspect Drape
+          </figcaption>
+        </figure>
+      </section>
 
-        <article className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-serif text-xl">3. Current Catalog ({outfits.length})</h2>
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(JSON.stringify(outfits, null, 2));
-                alert("Catalog JSON copied!");
-              }}
-              className="inline-flex items-center gap-1.5 text-xs text-[#A87578] hover:text-[#563B43]"
-            >
-              <Copy className="w-3.5 h-3.5" /> Copy Catalog Data
-            </button>
-          </div>
-          <ul className="space-y-3">
-            {outfits.map((item) => (
+      <section id="collection" className="py-24 bg-[#D9BDB9]/30 border-t border-[#D9BDB9]">
+        <article className="max-w-7xl mx-auto px-6">
+          <header className="text-center max-w-xl mx-auto mb-16 space-y-3">
+            <p className="text-xs uppercase tracking-[0.25em] text-[#A87578]">The Signature Edit</p>
+            <h2 className="font-serif text-4xl text-[#563B43]">Luxury Formal Ensembles</h2>
+          </header>
+
+          <ul className="grid md:grid-cols-3 gap-8">
+            {collections.map((item) => (
               <li
                 key={item.id}
-                className="bg-[#F7F0EC] border border-[#D9BDB9] p-4 flex items-center justify-between gap-4"
+                className="bg-[#F7F0EC] border border-[#D9BDB9] p-7 flex flex-col justify-between hover:border-[#A87578] transition group shadow-xs"
               >
-                <div className="flex items-center gap-4">
-                  {item.image && (
-                    <img src={item.image} alt={item.name} className="w-12 h-14 object-cover border border-[#D9BDB9]" />
-                  )}
-                  <div>
-                    <p className="font-serif text-lg">{item.name}</p>
-                    <p className="text-xs text-[#563B43]/75">
-                      {item.fabric} • {item.shade} • {item.pricePKR} / {item.priceUSD}
-                    </p>
+                <div>
+                  <div className="mb-6 relative border border-[#D9BDB9]">
+                    <Outfit3DViewer
+                      image={item.image}
+                      backImage={(item as { backImage?: string }).backImage}
+                      shade={item.shade}
+                    />
+                    <span className="absolute top-3 left-3 text-[9px] uppercase tracking-[0.18em] bg-[#F7F0EC]/90 text-[#563B43] px-2 py-0.5 border border-[#D9BDB9]">
+                      360° 3D View
+                    </span>
+                    <span className="absolute top-3 right-3 text-[10px] uppercase tracking-[0.2em] bg-[#563B43] text-[#F7F0EC] px-2.5 py-1">
+                      Made to Order
+                    </span>
                   </div>
+
+                  <h3 className="font-serif text-2xl text-[#563B43]">{item.name}</h3>
+                  <p className="text-xs text-[#563B43]/75 mt-1">{item.fabric}</p>
                 </div>
-                <button
-                  onClick={() => {
-                    const filtered = outfits.filter((o) => o.id !== item.id);
-                    setOutfits(filtered);
-                    saveAll(filtered);
-                  }}
-                  className="p-2 text-[#563B43]/60 hover:text-red-700 transition"
-                  aria-label="Delete"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+
+                <footer className="mt-6 pt-5 border-t border-[#D9BDB9] flex items-center justify-between">
+                  <span className="font-semibold text-sm text-[#563B43]">
+                    {currency === "PKR" ? item.pricePKR : item.priceUSD}
+                  </span>
+
+                  <button
+                    onClick={() => {
+                      setSelectedPiece(item);
+                      setDrawerOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] text-[#A87578] hover:text-[#563B43] font-medium transition"
+                  >
+                    <Ruler className="w-3.5 h-3.5" />
+                    Tailor &amp; Order
+                  </button>
+                </footer>
               </li>
             ))}
           </ul>
         </article>
       </section>
+
+      <a
+        href={`https://wa.me{whatsappNumber}?text=${whatsappText}`}
+        target="_blank"
+        rel="noreferrer"
+        className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 bg-[#563B43] text-[#F7F0EC] px-5 py-3.5 rounded-full shadow-lg hover:bg-[#A87578] transition text-xs uppercase tracking-[0.18em]"
+      >
+        <MessageCircle className="w-4 h-4" />
+        Consult a Stylist
+      </a>
+
+      {drawerOpen && (
+        <aside className="fixed inset-0 z-50 bg-[#563B43]/40 backdrop-blur-xs flex justify-end">
+          <section className="w-full max-w-md bg-[#F7F0EC] h-full p-8 flex flex-col justify-between overflow-y-auto border-l border-[#D9BDB9]">
+            <article>
+              <header className="flex items-center justify-between pb-6 border-b border-[#D9BDB9]">
+                <span>
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-[#A87578]">Bespoke Atelier</p>
+                  <h3 className="font-serif text-2xl text-[#563B43]">{selectedPiece.name}</h3>
+                </span>
+                <button
+                  onClick={() => setDrawerOpen(false)}
+                  className="p-1.5 text-[#563B43]/70 hover:text-[#563B43]"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </header>
+
+              <p className="text-xs text-[#563B43]/80 mt-5 leading-relaxed">
+                Enter your custom measurements in inches below, or leave blank for standard atelier sizing.
+              </p>
+
+              <form className="grid grid-cols-2 gap-4 mt-6" onSubmit={(e) => e.preventDefault()}>
+                {(["chest", "waist", "hip", "length"] as const).map((field) => (
+                  <label key={field} className="block">
+                    <span className="block text-[11px] uppercase tracking-[0.15em] text-[#563B43]/80 mb-1.5">
+                      {field} (in)
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="e.g. 36"
+                      value={measurements[field]}
+                      onChange={(e) =>
+                        setMeasurements({ ...measurements, [field]: e.target.value })
+                      }
+                      className="w-full bg-[#D9BDB9]/30 border border-[#D9BDB9] px-3.5 py-2.5 text-sm text-[#563B43] focus:outline-none focus:border-[#A87578]"
+                    />
+                  </label>
+                ))}
+              </form>
+            </article>
+
+            <footer className="pt-6 border-t border-[#D9BDB9] space-y-4">
+              <p className="flex justify-between text-sm">
+                <span className="text-[#563B43]/80">Estimated Total</span>
+                <span className="font-semibold text-[#563B43]">
+                  {currency === "PKR" ? selectedPiece.pricePKR : selectedPiece.priceUSD}
+                </span>
+              </p>
+              <button
+                onClick={() => {
+                  alert(`Custom Couture Order Saved for ${selectedPiece.name}!`);
+                  setDrawerOpen(false);
+                }}
+                className="w-full py-3.5 bg-[#563B43] text-[#F7F0EC] text-xs uppercase tracking-[0.2em] hover:bg-[#A87578] transition"
+              >
+                Reserve Bespoke Piece
+              </button>
+            </footer>
+          </section>
+        </aside>
+      )}
     </main>
   );
 }

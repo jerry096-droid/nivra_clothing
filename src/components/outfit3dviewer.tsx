@@ -1,109 +1,75 @@
 "use client";
 
-import React, { useRef, useState, useEffect, Suspense } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls, Float, useTexture, Sparkles } from "@react-three/drei";
+import React, { useRef, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls, RoundedBox, Float, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 
-export interface OutfitAngles {
-  front?: string;
-  back?: string;
-  left?: string;
-  right?: string;
+interface OutfitProps {
+  image?: string;
+  backImage?: string;
   shade?: string;
+  viewAngle: number;
 }
 
-function TexturedGarment({
-  frontUrl,
-  backUrl,
-}: {
-  frontUrl: string;
-  backUrl: string;
-}) {
-  const [frontTex, backTex] = useTexture([frontUrl, backUrl]);
-  frontTex.colorSpace = THREE.SRGBColorSpace;
-  backTex.colorSpace = THREE.SRGBColorSpace;
+function GarmentMesh({ image, backImage, shade, viewAngle }: OutfitProps) {
+  const groupRef = useRef<THREE.Group>(null);
+
+  const shadeColor =
+    shade?.toLowerCase().includes("plum")
+      ? "#563B43"
+      : shade?.toLowerCase().includes("ivory")
+      ? "#F7F0EC"
+      : "#A87578";
+
+  const hasFront = Boolean(image && image.trim().length > 0);
+  const hasBack = Boolean(backImage && backImage.trim().length > 0);
+
+  useFrame((_, delta) => {
+    if (!groupRef.current) return;
+    groupRef.current.rotation.y = THREE.MathUtils.lerp(
+      groupRef.current.rotation.y,
+      viewAngle,
+      delta * 5
+    );
+  });
 
   return (
-    <group>
-      <mesh position={[0, 0, 0.04]}>
-        <planeGeometry args={[1.95, 2.55, 24, 24]} />
-        <meshStandardMaterial
-          map={frontTex}
-          roughness={0.35}
-          metalness={0.08}
-        />
-      </mesh>
+    <Float speed={1.5} rotationIntensity={0.15} floatIntensity={0.25}>
+      <group ref={groupRef}>
+        <RoundedBox args={[2.1, 2.8, 0.14]} radius={0.06} smoothness={4}>
+          <meshStandardMaterial
+            color={shadeColor}
+            roughness={0.45}
+            metalness={0.1}
+          />
+        </RoundedBox>
 
-      <mesh position={[0, 0, -0.04]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[1.95, 2.55, 24, 24]} />
-        <meshStandardMaterial
-          map={backTex}
-          roughness={0.35}
-          metalness={0.08}
-        />
-      </mesh>
-
-      <mesh>
-        <boxGeometry args={[2.02, 2.62, 0.06]} />
-        <meshStandardMaterial
-          color="#563B43"
-          roughness={0.3}
-          metalness={0.6}
-        />
-      </mesh>
-    </group>
+        {hasFront && <FrontTexturePlane url={image!} />}
+        {hasBack && <BackTexturePlane url={backImage!} />}
+      </group>
+    </Float>
   );
 }
 
-function SilkFallbackSculpture({ shade }: { shade?: string }) {
-  const colorMap: Record<string, string> = {
-    "Dusty Rose": "#D9BDB9",
-    "Soft Ivory": "#F7F0EC",
-    "Muted Mauve": "#A87578",
-    "Deep Plum": "#563B43",
-  };
-  const tint = (shade && colorMap[shade]) || "#D9BDB9";
-
+function FrontTexturePlane({ url }: { url: string }) {
+  const texture = useTexture(url);
   return (
-    <mesh>
-      <torusKnotGeometry args={[0.85, 0.28, 160, 32]} />
-      <meshStandardMaterial
-        color={tint}
-        emissive="#563B43"
-        emissiveIntensity={0.12}
-        roughness={0.25}
-        metalness={0.4}
-      />
+    <mesh position={[0, 0, 0.08]}>
+      <planeGeometry args={[1.95, 2.65]} />
+      <meshStandardMaterial map={texture} roughness={0.4} />
     </mesh>
   );
 }
-function CameraRig({
-  view,
-  controlsRef,
-}: {
-  view: string;
-  controlsRef: React.RefObject<any>;
-}) {
-  const { camera } = useThree();
-  const targetPos = useRef(new THREE.Vector3(0, 0, 4.1));
 
-  useEffect(() => {
-    if (view === "front") targetPos.current.set(0, 0, 4.1);
-    else if (view === "back") targetPos.current.set(0, 0, -4.1);
-    else if (view === "left") targetPos.current.set(-4.1, 0, 0);
-    else if (view === "right") targetPos.current.set(4.1, 0, 0);
-    else if (view === "upper") targetPos.current.set(0, 3.1, 2.8);
-  }, [view]);
-
-  useFrame(() => {
-    camera.position.lerp(targetPos.current, 0.08);
-    if (controlsRef.current) {
-      controlsRef.current.update();
-    }
-  });
-
-  return null;
+function BackTexturePlane({ url }: { url: string }) {
+  const texture = useTexture(url);
+  return (
+    <mesh position={[0, 0, -0.08]} rotation={[0, Math.PI, 0]}>
+      <planeGeometry args={[1.95, 2.65]} />
+      <meshStandardMaterial map={texture} roughness={0.4} />
+    </mesh>
+  );
 }
 
 export default function Outfit3DViewer({
@@ -115,59 +81,37 @@ export default function Outfit3DViewer({
   backImage?: string;
   shade?: string;
 }) {
-  const [view, setView] = useState<"auto" | "front" | "back" | "left" | "right" | "upper">("auto");
-  const controlsRef = useRef<any>(null);
-
-  const hasImage = Boolean(image && image.length > 5);
-  const resolvedFront = image || "/logo.png";
-  const resolvedBack = backImage && backImage.length > 5 ? backImage : resolvedFront;
+  const [angle, setAngle] = useState(0);
 
   return (
-    <div className="relative w-full h-72 bg-gradient-to-b from-[#D9BDB9]/40 to-[#A87578]/20 overflow-hidden select-none">
-      <Canvas camera={{ position: [0, 0, 4.1], fov: 40 }}>
-        <ambientLight intensity={1.15} color="#F7F0EC" />
-        <directionalLight position={[4, 5, 5]} intensity={1.4} color="#F7F0EC" />
-        <pointLight position={[-4, -3, -4]} intensity={1.1} color="#A87578" />
-
-        <Float speed={1.5} rotationIntensity={0.18} floatIntensity={0.35}>
-          <Suspense fallback={<SilkFallbackSculpture shade={shade} />}>
-            {hasImage ? (
-              <TexturedGarment frontUrl={resolvedFront} backUrl={resolvedBack} />
-            ) : (
-              <SilkFallbackSculpture shade={shade} />
-            )}
-          </Suspense>
-        </Float>
-
-        <Sparkles count={22} scale={4.5} size={1.4} speed={0.25} color="#A87578" />
-
-        {view !== "auto" && <CameraRig view={view} controlsRef={controlsRef} />}
-
-        <OrbitControls
-          ref={controlsRef}
-          enableZoom={true}
-          minDistance={2.6}
-          maxDistance={6}
-          enablePan={false}
-          autoRotate={view === "auto"}
-          autoRotateSpeed={1.8}
-          onStart={() => setView("auto")}
+    <div className="relative h-72 w-full bg-[#F7F0EC]">
+      <Canvas camera={{ position: [0, 0, 4.2], fov: 42 }}>
+        <ambientLight intensity={1.3} />
+        <directionalLight position={[3, 4, 5]} intensity={1.2} />
+        <directionalLight position={[-3, -2, -4]} intensity={0.6} />
+        <GarmentMesh
+          image={image}
+          backImage={backImage}
+          shade={shade}
+          viewAngle={angle}
         />
+        <OrbitControls enableZoom={false} enablePan={false} />
       </Canvas>
 
-      <div className="absolute bottom-2 inset-x-2 flex flex-wrap justify-center gap-1 z-10">
-        {(["front", "back", "left", "right", "upper"] as const).map((angle) => (
+      <div className="absolute bottom-2.5 inset-x-0 flex justify-center gap-1.5 px-2">
+        {[
+          { label: "Front", val: 0 },
+          { label: "Left", val: Math.PI / 2 },
+          { label: "Back", val: Math.PI },
+          { label: "Right", val: -Math.PI / 2 },
+        ].map((btn) => (
           <button
-            key={angle}
+            key={btn.label}
             type="button"
-            onClick={() => setView(angle)}
-            className={`px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] border transition ${
-              view === angle
-                ? "bg-[#563B43] text-[#F7F0EC] border-[#563B43]"
-                : "bg-[#F7F0EC]/90 text-[#563B43] border-[#D9BDB9] hover:bg-[#D9BDB9]"
-            }`}
+            onClick={() => setAngle(btn.val)}
+            className="px-2.5 py-1 text-[10px] uppercase tracking-wider bg-[#F7F0EC]/90 text-[#563B43] border border-[#D9BDB9] hover:bg-[#563B43] hover:text-[#F7F0EC] transition"
           >
-            {angle}
+            {btn.label}
           </button>
         ))}
       </div>
